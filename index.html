@@ -1,4 +1,5 @@
-html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>StyleVector</title><style>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>StyleVector</title><style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 *{box-sizing:border-box} :root{--bg:#090b0a;--panel:#141816;--muted:#9aa59e;--lime:#45df75;--orange:#ff923d;--line:#252d28;--white:#f3f5f0}
 body{margin:0;background:radial-gradient(ellipse at 85% -10%,#25452c 0%,transparent 38%),var(--bg);color:var(--white);font-family:'DM Sans',Arial,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer;border:1px solid transparent;border-radius:16px;padding:13px 17px;background:var(--lime);color:#10130d;font-weight:800;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button.secondary{background:#30231d;color:var(--white);border-color:var(--line)}button.like{background:#1c241e;color:var(--white);border:1px solid var(--line)}header{position:sticky;top:0;background:#090b0ae8;backdrop-filter:blur(18px);padding:17px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202720;z-index:5}.logo{font:700 24px 'Space Grotesk',sans-serif;letter-spacing:-1.3px}.logo span{color:var(--orange)}.wrap{max-width:720px;margin:auto;padding:18px}.view{display:none}.view.active{display:block;animation:rise .28s ease}@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}.hero{background:linear-gradient(135deg,#45df75,#ff923d);color:#10150c;border-radius:28px;padding:28px;margin:10px 0 24px;box-shadow:0 16px 60px #45df7518}.hero h1{font:700 42px 'Space Grotesk',sans-serif;letter-spacing:-2px;line-height:1.02;margin:0 0 14px}.hero p{margin:0 0 20px;color:#27351d}.hero button{background:#10150c;color:#ffd2a6}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #2b352e;border-radius:999px;padding:9px 14px;background:#151a17;color:#cdd5ce;cursor:pointer;transition:.2s}.chip:hover{border-color:var(--orange)}.chip.selected{background:var(--lime);color:#12160e;border-color:var(--orange);font-weight:700}.post,.panel{background:linear-gradient(145deg,#171d19,#111512);border-radius:24px;padding:17px;margin:14px 0;border:1px solid #27312a;box-shadow:0 8px 30px #0002}.fit{font-size:70px;min-height:185px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle at 30% 20%,#526958,#17251c);border:1px solid #33463a}.fit2{background:radial-gradient(circle at 25% 20%,#635c75,#282530)}.fit3{background:radial-gradient(circle at 30% 20%,#755348,#30231d)}.post h3{font:700 21px 'Space Grotesk',sans-serif;margin:13px 0 5px}.muted{color:var(--muted);font-size:14px}.nav{position:fixed;bottom:0;left:0;right:0;background:#0d100eea;backdrop-filter:blur(20px);border-top:1px solid #29312b;display:flex;justify-content:center;gap:5px;padding:9px 4px;z-index:6}.nav button{background:transparent;color:#8c9990;padding:10px 12px;font-size:13px;border-radius:13px}.nav button.active{color:var(--lime);background:#26382b}.wrap{padding-bottom:100px}.small{font-size:13px}.input{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#171d19;color:white}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid var(--line);background:#171d19;border-radius:20px;padding:14px}.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:var(--lime);color:#111;padding:12px 20px;border-radius:30px;display:none;z-index:10;font-weight:700;box-shadow:0 10px 35px #0005}@media(min-width:700px){.nav{gap:35px}.wrap{padding-top:25px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -28,7 +29,8 @@ body{margin:0;background:radial-gradient(ellipse at 85% -10%,#25452c 0%,transpar
 <div class="panel"><h2>Privacy & device</h2><p class="muted small">This single-file demo stores settings and saved collections locally in this browser. It does not have a synced account.</p><button class="secondary" onclick="exportStyleVectorData()">Export my app data</button></div>
 <div class="panel"><h2>Notifications</h2><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="trendNotifications" onchange="saveSetting('trendNotifications',this.checked)"> Trend updates (demo preference)</label><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="weeklyReminder" onchange="saveSetting('weeklyReminder',this.checked)"> Weekly style reminder (demo preference)</label><p class="muted small">These switches save your preferences only; this prototype does not send notifications.</p></div>
 <div class="panel"><h2>App information</h2><p>StyleVector · Prototype</p><p class="muted small">Find it. Save it. Wear it.</p><button class="secondary" onclick="show('profile')">Back to profile</button></div>
-<div class="panel"><h2>Reset</h2><p class="muted small">Reset saved settings only. Your saved outfits, likes and closet will remain.</p><button class="secondary" onclick="resetSettings()">Reset settings</button></div></section></main><nav class="nav"><button onclick="show('home',this)" class="active">⌂ Home</button><button onclick="show('discover',this)">⌕ Discover</button><button onclick="show('brands',this)">⌕ Brands</button><button onclick="show('saved',this)">♡ Saved</button><button onclick="show('quiz',this)">✦ Quiz</button><button onclick="show('profile',this)">◉ Profile</button><button onclick="show('premium',this)">✦ Plus</button><button onclick="show('settings',this)">⚙ Settings</button></nav>
+<div class="panel"><h2>Reset</h2><p class="muted small">Reset saved settings only. Your saved outfits, likes and closet will remain.</p><button class="secondary" onclick="resetSettings()">Reset settings</button></div></section><section class="view" id="community"><div class="section-head"><div><div class="eyebrow">STYLEVECTOR COMMUNITY</div><h1>Fits from the community</h1><p class="muted">Sign in to share your fit and see everyone’s posts.</p></div></div><div class="panel" style="padding:20px;margin:18px 0"><h2 id="communityAuthTitle">Join the community</h2><p class="muted" id="communityAuthHint">Create an account or sign in to post fits and view the shared feed.</p><div class="form-grid" style="display:grid;gap:10px;max-width:520px"><input id="communityEmail" type="email" placeholder="Email address" autocomplete="email"><input id="communityPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password"><input id="communityUsername" type="text" placeholder="Username (for new accounts)"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="communitySignUp()">Create account</button><button class="secondary" onclick="communitySignIn()">Sign in</button><button class="secondary" onclick="communitySignOut()">Sign out</button></div><p class="muted" id="communityAuthStatus" role="status"></p></div></div><div class="panel" id="communityComposer" style="display:none;padding:20px;margin:18px 0"><h2>Post your fit</h2><textarea id="communityCaption" placeholder="Describe your fit…" rows="3" style="width:100%;margin:8px 0"></textarea><label class="muted">Fit photo <input id="communityPhoto" type="file" accept="image/*"></label><button class="primary" onclick="communityPublish()" style="margin-top:12px">Share fit</button><p class="muted" id="communityPostStatus" role="status"></p></div><div id="communityFeed" class="cards-grid"><div class="panel" style="padding:18px">Connect your Supabase project to load the shared community feed.</div></div></section></main><nav class="nav"><button onclick="show('home',this)" class="active">⌂ Home</button><button onclick="show('discover',this)">⌕ Discover</button><button onclick="show('brands',this)">⌕ Brands</button><button onclick="show('saved',this)">♡ Saved</button><button onclick="show('community',this)">◎ Community</button><button onclick="show('quiz',this)">✦ Quiz</button><button onclick="show('profile',this)">◉ Profile</button><button onclick="show('premium',this)">✦ Plus</button><button onclick="show('settings',this)">⚙ Settings</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const outfits=[{id:1,user:'@fitarchive',cat:'Streetwear',name:'Layered street fit',emoji:'🧢👕👖👟',desc:'Oversized layers and relaxed denim',bg:'fit',img:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85'},{id:2,user:'@cleanlooks',cat:'Minimal',name:'Clean neutrals',emoji:'🤍🧥👖',desc:'Simple shapes and neutral tones',bg:'fit2',img:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85'},{id:3,user:'@retrocloset',cat:'Vintage',name:'Retro inspired',emoji:'🧶👞🕶️',desc:'Vintage textures and warm colors',bg:'fit3',img:'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=85'},{id:4,user:'@dailywear',cat:'Sporty',name:'Sporty casual',emoji:'🏀👟🧢',desc:'Comfortable everyday staples',bg:'fit',img:'https://images.unsplash.com/photo-1551232864-3f0890e580d9?auto=format&fit=crop&w=900&q=85'},
 {id:5,user:'@streetrotation',cat:'Streetwear',name:'Oversized hoodie rotation',emoji:'',desc:'A roomy hoodie, relaxed pants and everyday sneakers',bg:'fit',img:'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=900&q=85'},
@@ -109,6 +111,245 @@ function exportStyleVectorData(){let keys=['sv_saved_outfits','sv_likes','sv_plu
 function resetSettings(){['sv_settings_accent','sv_settings_reduceMotion','sv_settings_favoriteCategory','sv_settings_colors','sv_settings_shopping','sv_settings_trendNotifications','sv_settings_weeklyReminder'].forEach(k=>localStorage.removeItem(k));loadSettings();toast('Settings reset')}
 
 loadSettings();
+
+// Community feature: configure the Supabase project URL and publishable key below.
+const SV_SUPABASE_URL = 'https://yrleadhzhopuumjprtkd.supabase.co';
+const SV_SUPABASE_ANON_KEY ='sb_publishable_T5EwM6ZGePRuPdQs5U0OQQ_9e_6B9pE';
+
+let svSupabase = null;
+let svCommunityUser = null;
+function communityInit(){
+ const status=document.getElementById('communityAuthStatus');
+ if(!window.supabase || SV_SUPABASE_URL.startsWith('YOUR_') || SV_SUPABASE_ANON_KEY.startsWith('YOUR_')) { if(status) status.textContent='Setup needed: add your Supabase project URL and anon/publishable key in the code. See the setup notes below.'; return; }
+ svSupabase=window.supabase.createClient(SV_SUPABASE_URL,SV_SUPABASE_ANON_KEY);
+ svSupabase.auth.getSession().then(({data})=>{svCommunityUser=data.session?.user||null;communityUpdateAuth();if(svCommunityUser)communityLoadFeed();});
+ svSupabase.auth.onAuthStateChange((_event,session)=>{svCommunityUser=session?.user||null;communityUpdateAuth();if(svCommunityUser)communityLoadFeed();});
+}
+function communityUpdateAuth(){const composer=document.getElementById('communityComposer');if(composer)composer.style.display=svCommunityUser?'block':'none';const hint=document.getElementById('communityAuthHint');if(hint)hint.textContent=svCommunityUser?`Signed in as ${svCommunityUser.email}. You can post a fit below.`:'Create an account or sign in to post fits and view the shared feed.';}
+function communityStatus(msg){const el=document.getElementById('communityAuthStatus');if(el)el.textContent=msg;}
+async function communitySignUp(){if(!svSupabase){communityInit();if(!svSupabase)return;}const email=document.getElementById('communityEmail').value.trim(),password=document.getElementById('communityPassword').value,username=document.getElementById('communityUsername').value.trim();if(!email||password.length<6||!username){communityStatus('Enter email, password (6+ characters), and username.');return;}const {error}=await svSupabase.auth.signUp({email,password,options:{data:{username}}});communityStatus(error?error.message:'Account created. Check your email if confirmation is enabled, then sign in.');}
+async function communitySignIn(){if(!svSupabase){communityInit();if(!svSupabase)return;}const {data,error}=await svSupabase.auth.signInWithPassword({email:document.getElementById('communityEmail').value.trim(),password:document.getElementById('communityPassword').value});if(error)communityStatus(error.message);else{svCommunityUser=data.user;communityUpdateAuth();communityStatus('Signed in.');communityLoadFeed();}}
+async function communitySignOut(){if(!svSupabase){communityStatus('Connect Supabase first.');return;}const {error}=await svSupabase.auth.signOut();communityStatus(error?error.message:'Signed out.');}
+async function communityPublish(){const status=document.getElementById('communityPostStatus'),file=document.getElementById('communityPhoto').files[0],caption=document.getElementById('communityCaption').value.trim();if(!svSupabase||!svCommunityUser){status.textContent='Sign in first.';return;}if(!file){status.textContent='Choose a fit photo first.';return;}if(!file.type.startsWith('image/')||file.size>8*1024*1024){status.textContent='Choose an image under 8 MB.';return;}status.textContent='Uploading…';const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');const path=`${svCommunityUser.id}/${Date.now()}.${ext}`;const up=await svSupabase.storage.from('fit-photos').upload(path,file,{upsert:false,contentType:file.type});if(up.error){status.textContent=up.error.message;return;}const {data:pub}=svSupabase.storage.from('fit-photos').getPublicUrl(path);const {error}=await svSupabase.from('fit_posts').insert({user_id:svCommunityUser.id,username:svCommunityUser.user_metadata?.username||svCommunityUser.email.split('@')[0],caption,image_url:pub.publicUrl});if(error){status.textContent=error.message;return;}status.textContent='Fit shared!';document.getElementById('communityCaption').value='';document.getElementById('communityPhoto').value='';communityLoadFeed();}
+async function communityLoadFeed(){const feed=document.getElementById('communityFeed');if(!svSupabase||!feed)return;feed.innerHTML='<div class="panel" style="padding:18px">Loading community fits…</div>';const {data,error}=await svSupabase.from('fit_posts').select('id,username,caption,image_url,created_at').order('created_at',{ascending:false}).limit(60);if(error){feed.innerHTML=`<div class="panel" style="padding:18px">Could not load posts: ${communityEscape(error.message)}</div>`;return;}if(!data?.length){feed.innerHTML='<div class="panel" style="padding:18px">No fits yet. Be the first to post!</div>';return;}feed.innerHTML=data.map(post=>`<article class="panel" style="overflow:hidden"><img src="${communityEscape(post.image_url)}" alt="Fit posted by ${communityEscape(post.username)}" style="width:100%;aspect-ratio:4/5;object-fit:cover"><div style="padding:14px"><strong>@${communityEscape(post.username)}</strong><p>${communityEscape(post.caption||'')}</p><small class="muted">${new Date(post.created_at).toLocaleDateString()}</small></div></article>`).join('');}
+function communityEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+window.addEventListener('load',communityInit);
+ 
+let svSupabase = null;
+let svCommunityUser = null;
+
+function communityInit() {
+  const status = document.getElementById('communityAuthStatus');
+
+  if (
+    !window.supabase ||
+    SV_SUPABASE_URL.includes('PASTE_YOUR') ||
+    SV_SUPABASE_ANON_KEY.includes('PASTE_YOUR')
+  ) {
+    if (status) {
+      status.textContent = 'Setup needed: add your Supabase project URL and publishable key.';
+    }
+    return;
+  }
+
+  svSupabase = window.supabase.createClient(
+    SV_SUPABASE_URL,
+    SV_SUPABASE_ANON_KEY
+  );
+
+  svSupabase.auth.getSession().then(({ data }) => {
+    svCommunityUser = data.session?.user || null;
+    communityUpdateAuth();
+    if (svCommunityUser) communityLoadFeed();
+  });
+
+  svSupabase.auth.onAuthStateChange((_event, session) => {
+    svCommunityUser = session?.user || null;
+    communityUpdateAuth();
+    if (svCommunityUser) communityLoadFeed();
+  });
+}
+
+function communityUpdateAuth() {
+  const composer = document.getElementById('communityComposer');
+  if (composer) composer.style.display = svCommunityUser ? 'block' : 'none';
+
+  const hint = document.getElementById('communityAuthHint');
+  if (hint) {
+    hint.textContent = svCommunityUser
+      ? `Signed in as ${svCommunityUser.email}. You can post a fit below.`
+      : 'Create an account or sign in to post fits and view the shared feed.';
+  }
+}
+
+function communityStatus(message) {
+  const el = document.getElementById('communityAuthStatus');
+  if (el) el.textContent = message;
+}
+
+async function communitySignUp() {
+  if (!svSupabase) {
+    communityInit();
+    if (!svSupabase) return;
+  }
+
+  const email = document.getElementById('communityEmail').value.trim();
+  const password = document.getElementById('communityPassword').value;
+  const username = document.getElementById('communityUsername').value.trim();
+
+  if (!email || password.length < 6 || !username) {
+    communityStatus('Enter email, password (6+ characters), and username.');
+    return;
+  }
+
+  const { error } = await svSupabase.auth.signUp({
+    email,
+    password,
+    options: { data: { username } }
+  });
+
+  communityStatus(
+    error
+      ? error.message
+      : 'Account created. Check your email if confirmation is enabled, then sign in.'
+  );
+}
+
+async function communitySignIn() {
+  if (!svSupabase) {
+    communityInit();
+    if (!svSupabase) return;
+  }
+
+  const { data, error } = await svSupabase.auth.signInWithPassword({
+    email: document.getElementById('communityEmail').value.trim(),
+    password: document.getElementById('communityPassword').value
+  });
+
+  if (error) {
+    communityStatus(error.message);
+  } else {
+    svCommunityUser = data.user;
+    communityUpdateAuth();
+    communityStatus('Signed in.');
+    communityLoadFeed();
+  }
+}
+
+async function communitySignOut() {
+  if (!svSupabase) {
+    communityStatus('Connect Supabase first.');
+    return;
+  }
+
+  const { error } = await svSupabase.auth.signOut();
+  communityStatus(error ? error.message : 'Signed out.');
+}
+
+async function communityPublish() {
+  const status = document.getElementById('communityPostStatus');
+  const file = document.getElementById('communityPhoto').files[0];
+  const caption = document.getElementById('communityCaption').value.trim();
+
+  if (!svSupabase || !svCommunityUser) {
+    status.textContent = 'Sign in first.';
+    return;
+  }
+
+  if (!file) {
+    status.textContent = 'Choose a fit photo first.';
+    return;
+  }
+
+  if (!file.type.startsWith('image/') || file.size > 8 * 1024 * 1024) {
+    status.textContent = 'Choose an image under 8 MB.';
+    return;
+  }
+
+  status.textContent = 'Uploading…';
+
+  const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi, '');
+  const path = `${svCommunityUser.id}/${Date.now()}.${ext}`;
+
+  const upload = await svSupabase.storage
+    .from('fit-photos')
+    .upload(path, file, { upsert: false, contentType: file.type });
+
+  if (upload.error) {
+    status.textContent = upload.error.message;
+    return;
+  }
+
+  const { data: publicData } = svSupabase.storage
+    .from('fit-photos')
+    .getPublicUrl(path);
+
+  const { error } = await svSupabase.from('fit_posts').insert({
+    user_id: svCommunityUser.id,
+    username: svCommunityUser.user_metadata?.username ||
+      svCommunityUser.email.split('@')[0],
+    caption,
+    image_url: publicData.publicUrl
+  });
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  status.textContent = 'Fit shared!';
+  document.getElementById('communityCaption').value = '';
+  document.getElementById('communityPhoto').value = '';
+  communityLoadFeed();
+}
+
+async function communityLoadFeed() {
+  const feed = document.getElementById('communityFeed');
+  if (!svSupabase || !feed) return;
+
+  feed.innerHTML = '<div class="panel" style="padding:18px">Loading community fits…</div>';
+
+  const { data, error } = await svSupabase
+    .from('fit_posts')
+    .select('id,username,caption,image_url,created_at')
+    .order('created_at', { ascending: false })
+    .limit(60);
+
+  if (error) {
+    feed.innerHTML = `<div class="panel" style="padding:18px">Could not load posts: ${communityEscape(error.message)}</div>`;
+    return;
+  }
+
+  if (!data?.length) {
+    feed.innerHTML = '<div class="panel" style="padding:18px">No fits yet. Be the first to post!</div>';
+    return;
+  }
+
+  feed.innerHTML = data.map(post => `
+    <article class="panel" style="overflow:hidden">
+      <img src="${communityEscape(post.image_url)}"
+           alt="Fit posted by ${communityEscape(post.username)}"
+           style="width:100%;aspect-ratio:4/5;object-fit:cover">
+      <div style="padding:14px">
+        <strong>@${communityEscape(post.username)}</strong>
+        <p>${communityEscape(post.caption || '')}</p>
+        <small class="muted">${new Date(post.created_at).toLocaleDateString()}</small>
+      </div>
+    </article>
+  `).join('');
+}
+
+function communityEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[ch]);
+}
+
+window.addEventListener('load', communityInit);
 </script>
 </body>
 </html>
