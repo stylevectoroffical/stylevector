@@ -110,9 +110,242 @@ function saveSetting(k,v){localStorage.setItem('sv_settings_'+k,String(v));if(k=
 function exportStyleVectorData(){let keys=['sv_saved_outfits','sv_likes','sv_plus_verified','sv_closet_items','sv_plus_journal','sv_profile','sv_settings_accent','sv_settings_reduceMotion','sv_settings_favoriteCategory','sv_settings_colors','sv_settings_shopping','sv_settings_trendNotifications','sv_settings_weeklyReminder'];let data={exportedAt:new Date().toISOString(),data:{}};keys.forEach(k=>{let v=localStorage.getItem(k);if(v!==null)data.data[k]=v});let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stylevector-data.json';a.click();URL.revokeObjectURL(url);toast('Export created ✦')}
 function resetSettings(){['sv_settings_accent','sv_settings_reduceMotion','sv_settings_favoriteCategory','sv_settings_colors','sv_settings_shopping','sv_settings_trendNotifications','sv_settings_weeklyReminder'].forEach(k=>localStorage.removeItem(k));loadSettings();toast('Settings reset')}
 
+const SV_SUPABASE_URL = 'https://yrleadhzhopuumjprtkd.supabase.co';
+const SV_SUPABASE_ANON_KEY = 'sb_publishable_T5EwM6ZGePRuPdQs5U0OQQ_9e_6B9pE';
+const SV_PHOTO_BUCKET = 'fit-photos';
+
+let svSupabase = null;
+let svCommunityUser = null;
+
+function communityStatus(message) {
+  const status = document.getElementById('communityAuthStatus');
+  if (status) status.textContent = message;
+}
+
+function communityEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[character]));
+}
+
+function communityInit() {
+  if (!window.supabase || !window.supabase.createClient) {
+    communityStatus('Could not load sign-in. Check your internet connection and refresh.');
+    return;
+  }
+
+  svSupabase = window.supabase.createClient(
+    SV_SUPABASE_URL,
+    SV_SUPABASE_ANON_KEY
+  );
+
+  svSupabase.auth.onAuthStateChange(async (_event, session) => {
+    svCommunityUser = session?.user || null;
+    communityUpdateScreen();
+    if (svCommunityUser) await communityLoadFeed();
+  });
+
+  communityCheckUser();
+}
+
+async function communityCheckUser() {
+  if (!svSupabase) return;
+  const { data, error } = await svSupabase.auth.getSession();
+  if (error) {
+    communityStatus(error.message);
+    return;
+  }
+
+  svCommunityUser = data.session?.user || null;
+  communityUpdateScreen();
+  if (svCommunityUser) await communityLoadFeed();
+}
+
+function communityUpdateScreen() {
+  const composer = document.getElementById('communityComposer');
+  const authTitle = document.getElementById('communityAuthTitle');
+  const authHint = document.getElementById('communityAuthHint');
+
+  if (composer) composer.style.display = svCommunityUser ? 'block' : 'none';
+  if (authTitle) authTitle.textContent = svCommunityUser ? 'You’re signed in' : 'Sign in to StyleVector';
+  if (authHint) {
+    authHint.textContent = svCommunityUser
+      ? 'Share an outfit photo with the community.'
+      : 'Create an account or sign in to post your fits.';
+  }
+
+  if (svCommunityUser) {
+    communityStatus('Signed in as ' + (svCommunityUser.email || 'your account'));
+  } else {
+    communityStatus('Sign in or create an account to post outfits.');
+  }
+}
+
+async function communitySignUp() {
+  if (!svSupabase) return communityStatus('Sign-in is still loading. Refresh and try again.');
+
+  const email = document.getElementById('communityEmail')?.value.trim();
+  const password = document.getElementById('communityPassword')?.value;
+  const username = document.getElementById('communityUsername')?.value.trim();
+
+  if (!email || !password) return communityStatus('Enter your email and password.');
+  if (password.length < 6) return communityStatus('Your password must be at least 6 characters.');
+
+  communityStatus('Creating your account…');
+  const { data, error } = await svSupabase.auth.signUp({
+    email,
+    password,
+    options: { data: { username: username || email.split('@')[0] } }
+  });
+
+  if (error) return communityStatus(error.message);
+
+  if (data.session) {
+    svCommunityUser = data.session.user;
+    communityUpdateScreen();
+    await communityLoadFeed();
+  } else {
+    communityStatus('Account created! Check your email for a confirmation link, then sign in.');
+  }
+}
+
+async function communitySignIn() {
+  if (!svSupabase) return communityStatus('Sign-in is still loading. Refresh and try again.');
+
+  const email = document.getElementById('communityEmail')?.value.trim();
+  const password = document.getElementById('communityPassword')?.value;
+
+  if (!email || !password) return communityStatus('Enter your email and password.');
+
+  communityStatus('Signing in…');
+  const { data, error } = await svSupabase.auth.signInWithPassword({ email, password });
+
+  if (error) return communityStatus(error.message);
+
+  svCommunityUser = data.user;
+  communityUpdateScreen();
+  await communityLoadFeed();
+}
+
+async function communitySignOut() {
+  if (!svSupabase) return;
+  const { error } = await svSupabase.auth.signOut();
+  if (error) return communityStatus(error.message);
+
+  svCommunityUser = null;
+  communityUpdateScreen();
+}
+
+async function communityPublish() {
+  if (!svSupabase || !svCommunityUser) {
+    return communityStatus('Sign in before posting.');
+  }
+
+  const photoInput = document.getElementById('communityPhoto');
+  const captionInput = document.getElementById('communityCaption');
+  const photo = photoInput?.files?.[0];
+  const caption = captionInput?.value.trim() || '';
+
+  if (!photo) {
+    document.getElementById('communityPostStatus').textContent = 'Choose an outfit photo first.';
+    return;
+  }
+
+  if (!photo.type.startsWith('image/')) {
+    document.getElementById('communityPostStatus').textContent = 'Please choose an image file.';
+    return;
+  }
+
+  if (photo.size > 8 * 1024 * 1024) {
+    document.getElementById('communityPostStatus').textContent = 'Please choose a photo smaller than 8 MB.';
+    return;
+  }
+
+  const postStatus = document.getElementById('communityPostStatus');
+  postStatus.textContent = 'Uploading your fit…';
+
+  const filePath = `${svCommunityUser.id}/${Date.now()}-${photo.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+  const { error: uploadError } = await svSupabase.storage
+    .from(SV_PHOTO_BUCKET)
+    .upload(filePath, photo, { upsert: false, contentType: photo.type });
+
+  if (uploadError) {
+    postStatus.textContent = 'Photo upload failed: ' + uploadError.message;
+    return;
+  }
+
+  const { data: publicUrlData } = svSupabase.storage
+    .from(SV_PHOTO_BUCKET)
+    .getPublicUrl(filePath);
+
+  const username =
+    svCommunityUser.user_metadata?.username ||
+    svCommunityUser.email?.split('@')[0] ||
+    'StyleVector user';
+
+  const { error: insertError } = await svSupabase
+    .from('fit_posts')
+    .insert({
+      user_id: svCommunityUser.id,
+      username,
+      caption,
+      image_url: publicUrlData.publicUrl
+    });
+
+  if (insertError) {
+    postStatus.textContent = 'Post failed: ' + insertError.message;
+    return;
+  }
+
+  if (captionInput) captionInput.value = '';
+  if (photoInput) photoInput.value = '';
+  postStatus.textContent = 'Your fit is posted!';
+  await communityLoadFeed();
+}
+
+async function communityLoadFeed() {
+  const feed = document.getElementById('communityFeed');
+  if (!feed || !svSupabase) return;
+
+  feed.innerHTML = '<p>Loading outfits…</p>';
+
+  const { data, error } = await svSupabase
+    .from('fit_posts')
+    .select('id, username, caption, image_url, created_at')
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (error) {
+    feed.innerHTML = '<p>Could not load outfits: ' + communityEscape(error.message) + '</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    feed.innerHTML = '<p>No outfits posted yet. Be the first to share a fit!</p>';
+    return;
+  }
+
+  feed.innerHTML = data.map(post => `
+    <article class="community-post">
+      <p><strong>${communityEscape(post.username || 'StyleVector user')}</strong></p>
+      <img
+        src="${communityEscape(post.image_url)}"
+        alt="Outfit posted by ${communityEscape(post.username || 'a StyleVector user')}"
+        loading="lazy"
+        style="width:100%;max-width:500px;height:auto;border-radius:12px;display:block;"
+      >
+      ${post.caption ? `<p>${communityEscape(post.caption)}</p>` : ''}
+    </article>
+  `).join('');
+}
+
 loadSettings();
-
-
+communityInit();
 </script>
 </body>
 </html>
